@@ -428,7 +428,12 @@ export function DiariasTab() {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => remover(d.id)}
+                        onClick={() => {
+                          const local = d.local ? ` em ${d.local}` : "";
+                          if (window.confirm(`Apagar a diária de ${d.data.split("-").reverse().join("/")}${local}? Essa ação não pode ser desfeita.`)) {
+                            void remover(d.id);
+                          }
+                        }}
                         className="h-7 text-xs font-medium text-destructive hover:text-destructive"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
