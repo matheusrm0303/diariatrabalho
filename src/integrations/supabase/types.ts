@@ -23,6 +23,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           data: string
@@ -49,6 +50,7 @@ export type Database = {
           telefone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -85,6 +87,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           alimentacao?: number | null
           alimentacao_obs?: string | null
@@ -137,6 +140,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria?: string
           comprovante_path?: string | null
@@ -172,6 +176,7 @@ export type Database = {
           titular: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           banco?: string
           chave: string
@@ -203,6 +208,7 @@ export type Database = {
           valor_deposito: number
           valor_rua: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           empresa?: string
@@ -228,6 +234,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -248,7 +255,7 @@ export type Database = {
     }
     Functions: {
       admin_list_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           email: string
