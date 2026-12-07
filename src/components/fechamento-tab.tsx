@@ -701,7 +701,7 @@ export function FechamentoTab() {
           <CalendarRange className="h-3 w-3" /> Período
         </label>
         <Select value={periodo} onValueChange={(v) => setPeriodo(v as PeriodoKey)}>
-          <SelectTrigger className="w-full rounded-xl">
+          <SelectTrigger className="h-11 w-full rounded-xl bg-card text-sm font-medium shadow-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -714,8 +714,110 @@ export function FechamentoTab() {
         </Select>
       </div>
 
+
+      {/* Dashboard bento */}
+      <div className="mb-4 grid grid-cols-2 gap-3">
+        {/* Hero: Saldo */}
+        <div className={`col-span-2 relative overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lg shadow-primary/20 transition-colors ${saldoAReceber < 0 ? "bg-gradient-to-br from-red-600 to-red-500" : "bg-gradient-to-br from-primary to-primary/75"}`}>
+          {saldoAReceber < 0 && (
+            <div className="pointer-events-none absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xNSkiLz48L3N2Zz4=')] opacity-60" />
+          )}
+          <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/15 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-8 -left-4 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
+          <div className="relative flex items-start justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-wider opacity-80">
+              Saldo a receber
+            </p>
+            {saldoAReceber < 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                <TriangleAlert className="h-3 w-3" />
+                Atenção
+              </span>
+            )}
+          </div>
+          <h2 className={`relative mt-1 font-display text-3xl font-bold ${saldoAReceber < 0 ? "text-white" : ""}`}>
+            {fmt.format(saldoAReceber)}
+          </h2>
+          <div className="relative mt-3 flex flex-wrap items-center gap-2 text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1">
+              <Target className="h-3 w-3" />
+              {taxaRecebimento.toFixed(0)}% recebido
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1">
+              {totalDiarias} {totalDiarias === 1 ? "diária" : "diárias"}
+            </span>
+          </div>
+          {/* Progress track */}
+          <div className="relative mt-4 h-2 w-full overflow-hidden rounded-full bg-white/20">
+            <div
+              className="h-full rounded-full bg-white transition-all"
+              style={{ width: `${Math.min(100, taxaRecebimento)}%` }}
+            />
+          </div>
+        </div>
+
+        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Total pago
+          </p>
+          <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
+            {fmt.format(totalGeralPago)}
+          </p>
+        </Card>
+        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            Pendente
+          </p>
+          <p className="mt-1 font-display text-lg font-bold text-amber-600 dark:text-amber-400">
+            {fmt.format(totalGeralPendente)}
+          </p>
+        </Card>
+        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <Wallet className="h-3 w-3" /> Adiantamentos
+          </div>
+          <p className="mt-1 font-display text-lg font-bold text-sky-600 dark:text-sky-400">
+            {fmt.format(totalAdiantamentos)}
+          </p>
+        </Card>
+        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <TrendingUp className="h-3 w-3" /> Ticket médio
+          </div>
+          <p className="mt-1 font-display text-lg font-bold">{fmt.format(ticketMedio)}</p>
+        </Card>
+      </div>
+      {/* Ações */}
+      <div className="mb-4 grid grid-cols-3 gap-2 rounded-2xl bg-card p-2 shadow-sm">
+        <Button
+          onClick={abrirDialogoWhatsApp}
+          disabled={semDados}
+          className="h-14 flex-col gap-0.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-700"
+        >
+          <MessageCircle className="h-4 w-4" />
+          WhatsApp
+        </Button>
+        <Button
+          onClick={gerarPDF}
+          disabled={semDados}
+          variant="outline"
+          className="h-14 flex-col gap-0.5 rounded-xl text-xs font-semibold"
+        >
+          <FileDown className="h-4 w-4" />
+          PDF
+        </Button>
+        <Button
+          onClick={gerarExcel}
+          disabled={semDados}
+          variant="outline"
+          className="h-14 flex-col gap-0.5 rounded-xl text-xs font-semibold"
+        >
+          <FileSpreadsheet className="h-4 w-4" />
+          Excel
+        </Button>
+      </div>
       {/* Chave Pix */}
-      <Card className="mb-4 rounded-2xl border-transparent p-4 shadow-sm">
+      <Card className="mb-6 rounded-2xl border-transparent p-4 shadow-sm">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div>
             <p className="flex items-center gap-1.5 font-display text-sm font-bold">
@@ -840,108 +942,6 @@ export function FechamentoTab() {
       </Card>
 
 
-      {/* Ações */}
-      <div className="mb-6 grid grid-cols-3 gap-2">
-        <Button
-          onClick={abrirDialogoWhatsApp}
-          disabled={semDados}
-          className="h-11 rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-700"
-        >
-          <MessageCircle className="h-4 w-4" />
-          WhatsApp
-        </Button>
-        <Button
-          onClick={gerarPDF}
-          disabled={semDados}
-          variant="outline"
-          className="h-11 rounded-xl"
-        >
-          <FileDown className="h-4 w-4" />
-          PDF
-        </Button>
-        <Button
-          onClick={gerarExcel}
-          disabled={semDados}
-          variant="outline"
-          className="h-11 rounded-xl"
-        >
-          <FileSpreadsheet className="h-4 w-4" />
-          Excel
-        </Button>
-      </div>
-
-      {/* Dashboard bento */}
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        {/* Hero: Saldo */}
-        <div className={`col-span-2 relative overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lg shadow-primary/20 transition-colors ${saldoAReceber < 0 ? "bg-gradient-to-br from-red-600 to-red-500" : "bg-gradient-to-br from-primary to-primary/75"}`}>
-          {saldoAReceber < 0 && (
-            <div className="pointer-events-none absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xNSkiLz48L3N2Zz4=')] opacity-60" />
-          )}
-          <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full bg-white/15 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-8 -left-4 h-24 w-24 rounded-full bg-white/10 blur-2xl" />
-          <div className="relative flex items-start justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-wider opacity-80">
-              Saldo a receber
-            </p>
-            {saldoAReceber < 0 && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                <TriangleAlert className="h-3 w-3" />
-                Atenção
-              </span>
-            )}
-          </div>
-          <h2 className={`relative mt-1 font-display text-3xl font-bold ${saldoAReceber < 0 ? "text-white" : ""}`}>
-            {fmt.format(saldoAReceber)}
-          </h2>
-          <div className="relative mt-3 flex flex-wrap items-center gap-2 text-[10px] font-medium">
-            <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1">
-              <Target className="h-3 w-3" />
-              {taxaRecebimento.toFixed(0)}% recebido
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-2 py-1">
-              {totalDiarias} {totalDiarias === 1 ? "diária" : "diárias"}
-            </span>
-          </div>
-          {/* Progress track */}
-          <div className="relative mt-4 h-2 w-full overflow-hidden rounded-full bg-white/20">
-            <div
-              className="h-full rounded-full bg-white transition-all"
-              style={{ width: `${Math.min(100, taxaRecebimento)}%` }}
-            />
-          </div>
-        </div>
-
-        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Total pago
-          </p>
-          <p className="mt-1 font-display text-lg font-bold text-emerald-600 dark:text-emerald-400">
-            {fmt.format(totalGeralPago)}
-          </p>
-        </Card>
-        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            Pendente
-          </p>
-          <p className="mt-1 font-display text-lg font-bold text-amber-600 dark:text-amber-400">
-            {fmt.format(totalGeralPendente)}
-          </p>
-        </Card>
-        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            <Wallet className="h-3 w-3" /> Adiantamentos
-          </div>
-          <p className="mt-1 font-display text-lg font-bold text-sky-600 dark:text-sky-400">
-            {fmt.format(totalAdiantamentos)}
-          </p>
-        </Card>
-        <Card className="rounded-3xl border-transparent p-4 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            <TrendingUp className="h-3 w-3" /> Ticket médio
-          </div>
-          <p className="mt-1 font-display text-lg font-bold">{fmt.format(ticketMedio)}</p>
-        </Card>
-      </div>
 
       {/* Dashboard mensal profissional */}
       <section className="mb-2" data-chart-export="fechamento">
