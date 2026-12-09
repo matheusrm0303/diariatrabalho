@@ -16,6 +16,7 @@ import { CobrarDialog } from "@/components/cobrar-dialog";
 import { PainelVisual } from "@/components/painel-visual";
 import { SimuladorCard } from "@/components/simulador-card";
 import type { Diaria } from "@/lib/diarias-store";
+import { diariaEmDobra, transformarEmDobra } from "@/lib/dobra-diaria";
 
 export function DiariasTab() {
   const { diarias, remover, atualizar } = useDiarias();
@@ -29,6 +30,23 @@ export function DiariasTab() {
   const [cobrarAberto, setCobrarAberto] = useState(false);
   const [simuladorAberto, setSimuladorAberto] = useState(false);
   const [lancamentoIaAberto, setLancamentoIaAberto] = useState(false);
+  const [diariaParaDobrar, setDiariaParaDobrar] = useState<Diaria | null>(null);
+  const [dobrando, setDobrando] = useState(false);
+
+  async function confirmarDobra() {
+    if (!diariaParaDobrar || dobrando) return;
+    const atual = diarias.find((d) => d.id === diariaParaDobrar.id);
+    if (!atual) { setDiariaParaDobrar(null); return; }
+    const patch = transformarEmDobra(atual);
+    if (!patch) { setDiariaParaDobrar(null); return; }
+    setDobrando(true);
+    try {
+      await atualizar(atual.id, patch);
+      setDiariaParaDobrar(null);
+    } finally {
+      setDobrando(false);
+    }
+  }
 
   const total = useMemo(
     () => diarias.reduce((s, d) => s + d.valor + (d.alimentacao || 0), 0),
@@ -400,7 +418,7 @@ export function DiariasTab() {
                     </div>
                   </div>
                   {!selecionando && (
-                    <div className="mt-2 flex justify-end gap-1 border-t border-border/60 pt-2">
+                    <div className="mt-2 flex flex-wrap justify-end gap-1 border-t border-border/60 pt-2">
                       {d.comprovantePath && (
                         <Button
                           size="sm"
@@ -413,6 +431,9 @@ export function DiariasTab() {
                       )}
                       <Button size="sm" variant="ghost" className="h-7 px-2 text-xs font-medium" disabled={d.id.startsWith("tmp-")} onClick={() => setCriacaoRapida({ origem: d })}>
                         <Copy className="h-3.5 w-3.5" /> Duplicar
+                      </Button>
+                      <Button size="sm" variant="outline" className="h-9 px-2 text-xs font-medium" disabled={d.id.startsWith("tmp-") || diariaEmDobra(d) || dobrando} onClick={() => setDiariaParaDobrar(d)} aria-label={`Transformar diária de ${d.local || "sem local"} em dobra`}>
+                        <Zap className="h-3.5 w-3.5" /> {diariaEmDobra(d) ? "Dobra (2x)" : "Dobrar"}
                       </Button>
                       <Button
                         asChild
@@ -447,6 +468,26 @@ export function DiariasTab() {
           </div>
         )}
       </section>
+
+      <Dialog open={diariaParaDobrar !== null} onOpenChange={(open) => { if (!open && !dobrando) setDiariaParaDobrar(null); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader><DialogTitle>Transformar em dobra?</DialogTitle></DialogHeader>
+          {diariaParaDobrar && (
+            <div className="min-w-0 space-y-4">
+              <p className="break-words text-sm text-muted-foreground">{diariaParaDobrar.local || "Sem local"} · {diariaParaDobrar.data.split("-").reverse().join("/")}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-y py-3">
+                <span className="text-muted-foreground">{fmt.format(diariaParaDobrar.valor)}</span>
+                <span className="font-display text-xl font-bold text-primary">{fmt.format(diariaParaDobrar.valor * 2)}</span>
+              </div>
+              <p className="text-sm text-muted-foreground">A alimentação e o status de pagamento continuam iguais.</p>
+              <div className="flex gap-2">
+                <Button variant="outline" className="h-11 flex-1" disabled={dobrando} onClick={() => setDiariaParaDobrar(null)}>Cancelar</Button>
+                <Button className="h-11 flex-1" disabled={dobrando} onClick={() => void confirmarDobra()}><Zap className="h-4 w-4" />{dobrando ? "Salvando…" : "Confirmar dobra"}</Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Floating action bar */}
       <div className={cn("fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 px-4", !selecionando && "pr-20 sm:pr-4")}>
