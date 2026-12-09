@@ -463,7 +463,9 @@ export function useDiarias() {
       if (error) {
         console.error(error);
         diariasStore.set(backup);
+        return false;
       }
+      return true;
     },
     [],
   );

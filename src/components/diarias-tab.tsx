@@ -41,8 +41,14 @@ export function DiariasTab() {
     if (!patch) { setDiariaParaDobrar(null); return; }
     setDobrando(true);
     try {
-      await atualizar(atual.id, patch);
+      const salvo = await atualizar(atual.id, patch);
+      if (!salvo) {
+        toast.error("Não foi possível salvar a dobra. Tente novamente.");
+        return;
+      }
       setDiariaParaDobrar(null);
+    } catch {
+      toast.error("Não foi possível salvar a dobra. Tente novamente.");
     } finally {
       setDobrando(false);
     }
