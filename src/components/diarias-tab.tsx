@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
-import { Trash2, Plus, Utensils, Pencil, ArrowUpRight, TriangleAlert, CheckSquare, X, ListFilter, Copy, Zap, MessageCircle, Calculator, Wand2, Receipt } from "lucide-react";
+import { Trash2, Plus, Utensils, Pencil, ArrowUpRight, TriangleAlert, CheckSquare, X, ListFilter, Copy, Zap, ZapOff, MessageCircle, Calculator, Wand2, Receipt } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useDiarias, useAdiantamentos, useGastos, fmt, urlComprovante } from "@/lib/diarias-store";
@@ -16,7 +16,7 @@ import { CobrarDialog } from "@/components/cobrar-dialog";
 import { PainelVisual } from "@/components/painel-visual";
 import { SimuladorCard } from "@/components/simulador-card";
 import type { Diaria } from "@/lib/diarias-store";
-import { diariaEmDobra, transformarEmDobra } from "@/lib/dobra-diaria";
+import { diariaEmDobra, removerDobra, transformarEmDobra } from "@/lib/dobra-diaria";
 
 export function DiariasTab() {
   const { diarias, remover, atualizar } = useDiarias();
@@ -37,7 +37,7 @@ export function DiariasTab() {
     if (!diariaParaDobrar || dobrando) return;
     const atual = diarias.find((d) => d.id === diariaParaDobrar.id);
     if (!atual) { setDiariaParaDobrar(null); return; }
-    const patch = transformarEmDobra(atual);
+    const patch = diariaEmDobra(atual) ? removerDobra(atual) : transformarEmDobra(atual);
     if (!patch) { setDiariaParaDobrar(null); return; }
     setDobrando(true);
     try {
@@ -53,6 +53,11 @@ export function DiariasTab() {
       setDobrando(false);
     }
   }
+
+  const tirandoDobra = diariaParaDobrar ? diariaEmDobra(diariaParaDobrar) : false;
+  const ajusteDobra = diariaParaDobrar
+    ? (tirandoDobra ? removerDobra(diariaParaDobrar) : transformarEmDobra(diariaParaDobrar))
+    : null;
 
   const total = useMemo(
     () => diarias.reduce((s, d) => s + d.valor + (d.alimentacao || 0), 0),
@@ -438,8 +443,8 @@ export function DiariasTab() {
                       <Button size="sm" variant="ghost" className="h-7 px-2 text-xs font-medium" disabled={d.id.startsWith("tmp-")} onClick={() => setCriacaoRapida({ origem: d })}>
                         <Copy className="h-3.5 w-3.5" /> Duplicar
                       </Button>
-                      <Button size="sm" variant="outline" className="h-9 px-2 text-xs font-medium" disabled={d.id.startsWith("tmp-") || diariaEmDobra(d) || dobrando} onClick={() => setDiariaParaDobrar(d)} aria-label={`Transformar diária de ${d.local || "sem local"} em dobra`}>
-                        <Zap className="h-3.5 w-3.5" /> {diariaEmDobra(d) ? "Dobra (2x)" : "Dobrar"}
+                      <Button size="sm" variant="outline" className="h-9 px-2 text-xs font-medium" disabled={d.id.startsWith("tmp-") || dobrando} onClick={() => setDiariaParaDobrar(d)} aria-label={diariaEmDobra(d) ? `Tirar a dobra da diária de ${d.local || "sem local"}` : `Transformar diária de ${d.local || "sem local"} em dobra`}>
+                        {diariaEmDobra(d) ? <ZapOff className="h-3.5 w-3.5" /> : <Zap className="h-3.5 w-3.5" />} {diariaEmDobra(d) ? "Dobra (2x)" : "Dobrar"}
                       </Button>
                       <Button
                         asChild
@@ -477,18 +482,18 @@ export function DiariasTab() {
 
       <Dialog open={diariaParaDobrar !== null} onOpenChange={(open) => { if (!open && !dobrando) setDiariaParaDobrar(null); }}>
         <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle>Transformar em dobra?</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tirandoDobra ? "Tirar a dobra?" : "Transformar em dobra?"}</DialogTitle></DialogHeader>
           {diariaParaDobrar && (
             <div className="min-w-0 space-y-4">
               <p className="break-words text-sm text-muted-foreground">{diariaParaDobrar.local || "Sem local"} · {diariaParaDobrar.data.split("-").reverse().join("/")}</p>
               <div className="flex flex-wrap items-center justify-between gap-2 border-y py-3">
                 <span className="text-muted-foreground">{fmt.format(diariaParaDobrar.valor)}</span>
-                <span className="font-display text-xl font-bold text-primary">{fmt.format(diariaParaDobrar.valor * 2)}</span>
+                <span className="font-display text-xl font-bold text-primary">{fmt.format(ajusteDobra?.valor ?? diariaParaDobrar.valor)}</span>
               </div>
               <p className="text-sm text-muted-foreground">A alimentação e o status de pagamento continuam iguais.</p>
               <div className="flex gap-2">
                 <Button variant="outline" className="h-11 flex-1" disabled={dobrando} onClick={() => setDiariaParaDobrar(null)}>Cancelar</Button>
-                <Button className="h-11 flex-1" disabled={dobrando} onClick={() => void confirmarDobra()}><Zap className="h-4 w-4" />{dobrando ? "Salvando…" : "Confirmar dobra"}</Button>
+                <Button className="h-11 flex-1" disabled={dobrando} onClick={() => void confirmarDobra()}>{tirandoDobra ? <ZapOff className="h-4 w-4" /> : <Zap className="h-4 w-4" />}{dobrando ? "Salvando…" : tirandoDobra ? "Tirar dobra" : "Confirmar dobra"}</Button>
               </div>
             </div>
           )}
